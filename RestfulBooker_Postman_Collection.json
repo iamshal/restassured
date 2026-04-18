@@ -1,0 +1,735 @@
+{
+	"info": {
+		"_postman_id": "restful-booker-collection",
+		"name": "Restful Booker API Tests",
+		"description": "Postman collection converted from REST Assured test scripts for Restful Booker API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Health Check",
+			"item": [
+				{
+					"name": "Health Check - Ping",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/ping",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ping"
+							]
+						},
+						"description": "Health check endpoint to verify API is running"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code should be 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Headers and Cookies Test",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "some_name",
+								"value": "Some_value",
+								"type": "text"
+							},
+							{
+								"key": "Test header name",
+								"value": "Test header Value",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/ping",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ping"
+							]
+						},
+						"description": "Test with custom headers and cookies"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code should be 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"// Log headers and cookies",
+									"console.log(\"Headers:\", pm.response.headers);",
+									"console.log(\"Server Header:\", pm.response.headers.get(\"Server\"));",
+									"console.log(\"Cookies:\", pm.response.cookies);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				}
+			],
+			"description": "Health check and basic connectivity tests"
+		},
+		{
+			"name": "Booking Management",
+			"item": [
+				{
+					"name": "Create Booking",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"firstname\": \"Dmitry\",\n    \"lastname\": \"Shyshkin\",\n    \"totalprice\": 150,\n    \"depositpaid\": false,\n    \"bookingdates\": {\n        \"checkin\": \"2020-03-25\",\n        \"checkout\": \"2020-03-27\"\n    },\n    \"additionalneeds\": \"Baby crib\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/booking",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"booking"
+							]
+						},
+						"description": "Create a new booking with all required fields"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code should be 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Store booking ID for future use",
+									"if (pm.response.code === 200) {",
+									"    const responseJson = pm.response.json();",
+									"    pm.environment.set(\"bookingId\", responseJson.bookingid);",
+									"}",
+									"",
+									"// Verify all fields in response",
+									"pm.test(\"First name should be Dmitry\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.booking.firstname).to.eql(\"Dmitry\");",
+									"});",
+									"",
+									"pm.test(\"Last name should be Shyshkin\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.booking.lastname).to.eql(\"Shyshkin\");",
+									"});",
+									"",
+									"pm.test(\"Total price should be 150\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.booking.totalprice).to.eql(150);",
+									"});",
+									"",
+									"pm.test(\"Deposit paid should be false\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.booking.depositpaid).to.eql(false);",
+									"});",
+									"",
+									"pm.test(\"Check-in date should be 2020-03-25\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.booking.bookingdates.checkin).to.eql(\"2020-03-25\");",
+									"});",
+									"",
+									"pm.test(\"Check-out date should be 2020-03-27\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.booking.bookingdates.checkout).to.eql(\"2020-03-27\");",
+									"});",
+									"",
+									"pm.test(\"Additional needs should be Baby crib\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.booking.additionalneeds).to.eql(\"Baby crib\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Create Booking with POJO",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"firstname\": \"Olga\",\n    \"lastname\": \"Shyshkin\",\n    \"totalprice\": 200,\n    \"depositpaid\": false,\n    \"bookingdates\": {\n        \"checkin\": \"2020-03-25\",\n        \"checkout\": \"2020-03-27\"\n    },\n    \"additionalneeds\": \"Baby crib\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/booking",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"booking"
+							]
+						},
+						"description": "Create booking using POJO equivalent (different data)"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code should be 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Store booking ID for future use",
+									"if (pm.response.code === 200) {",
+									"    const responseJson = pm.response.json();",
+									"    pm.environment.set(\"bookingIdOlga\", responseJson.bookingid);",
+									"}",
+									"",
+									"// Verify all fields in response",
+									"pm.test(\"First name should be Olga\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.booking.firstname).to.eql(\"Olga\");",
+									"});",
+									"",
+									"pm.test(\"Last name should be Shyshkin\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.booking.lastname).to.eql(\"Shyshkin\");",
+									"});",
+									"",
+									"pm.test(\"Total price should be 200\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.booking.totalprice).to.eql(200);",
+									"});",
+									"",
+									"pm.test(\"Deposit paid should be false\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.booking.depositpaid).to.eql(false);",
+									"});",
+									"",
+									"pm.test(\"Check-in date should be 2020-03-25\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.booking.bookingdates.checkin).to.eql(\"2020-03-25\");",
+									"});",
+									"",
+									"pm.test(\"Check-out date should be 2020-03-27\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.booking.bookingdates.checkout).to.eql(\"2020-03-27\");",
+									"});",
+									"",
+									"pm.test(\"Additional needs should be Baby crib\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.booking.additionalneeds).to.eql(\"Baby crib\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Get Booking",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/booking/{{bookingId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"booking",
+								"{{bookingId}}"
+							]
+						},
+						"description": "Get a specific booking by ID"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code should be 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Verify all fields in response",
+									"pm.test(\"First name should be Dmitry\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.firstname).to.eql(\"Dmitry\");",
+									"});",
+									"",
+									"pm.test(\"Last name should be Shyshkin\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.lastname).to.eql(\"Shyshkin\");",
+									"});",
+									"",
+									"pm.test(\"Total price should be 150\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.totalprice).to.eql(150);",
+									"});",
+									"",
+									"pm.test(\"Deposit paid should be false\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.depositpaid).to.eql(false);",
+									"});",
+									"",
+									"pm.test(\"Check-in date should be 2020-03-25\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.bookingdates.checkin).to.eql(\"2020-03-25\");",
+									"});",
+									"",
+									"pm.test(\"Check-out date should be 2020-03-27\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.bookingdates.checkout).to.eql(\"2020-03-27\");",
+									"});",
+									"",
+									"pm.test(\"Additional needs should be Baby crib\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.additionalneeds).to.eql(\"Baby crib\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Get Booking (XML)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/xml",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/booking/{{bookingId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"booking",
+								"{{bookingId}}"
+							]
+						},
+						"description": "Get a specific booking by ID in XML format"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code should be 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Parse XML response and verify fields",
+									"pm.test(\"Response should contain booking data\", function () {",
+									"    const responseText = pm.response.text();",
+									"    pm.expect(responseText).to.include(\"<firstname>Dmitry</firstname>\");",
+									"    pm.expect(responseText).to.include(\"<lastname>Shyshkin</lastname>\");",
+									"    pm.expect(responseText).to.include(\"<totalprice>150</totalprice>\");",
+									"    pm.expect(responseText).to.include(\"<depositpaid>false</depositpaid>\");",
+									"    pm.expect(responseText).to.include(\"<checkin>2020-03-25</checkin>\");",
+									"    pm.expect(responseText).to.include(\"<checkout>2020-03-27</checkout>\");",
+									"    pm.expect(responseText).to.include(\"<additionalneeds>Baby crib</additionalneeds>\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Get All Booking IDs",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/booking",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"booking"
+							]
+						},
+						"description": "Get all booking IDs without filters"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code should be 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response should contain booking IDs\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson).to.be.an('array');",
+									"    pm.expect(responseJson.length).to.be.greaterThan(0);",
+									"    ",
+									"    // Verify each item has bookingid property",
+									"    responseJson.forEach(function(booking) {",
+									"        pm.expect(booking).to.have.property('bookingid');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Get Booking IDs with Filter",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/booking?firstname=Jim&lastname=Smith",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"booking"
+							],
+							"query": [
+								{
+									"key": "firstname",
+									"value": "Jim"
+								},
+								{
+									"key": "lastname",
+									"value": "Smith"
+								}
+							]
+						},
+						"description": "Get booking IDs filtered by firstname and lastname"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code should be 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response should contain booking IDs\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson).to.be.an('array');",
+									"    pm.expect(responseJson.length).to.be.greaterThan(0);",
+									"    ",
+									"    // Verify each item has bookingid property",
+									"    responseJson.forEach(function(booking) {",
+									"        pm.expect(booking).to.have.property('bookingid');",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Update Booking",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Authorization",
+								"value": "Basic {{authToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"firstname\": \"Olga\",\n    \"lastname\": \"Shyshkin\",\n    \"totalprice\": 125,\n    \"depositpaid\": true,\n    \"bookingdates\": {\n        \"checkin\": \"2020-03-25\",\n        \"checkout\": \"2020-03-27\"\n    },\n    \"additionalneeds\": \"Baby crib\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/booking/{{bookingId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"booking",
+								"{{bookingId}}"
+							]
+						},
+						"description": "Update an existing booking with new data"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code should be 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Verify all updated fields in response",
+									"pm.test(\"First name should be Olga\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.firstname).to.eql(\"Olga\");",
+									"});",
+									"",
+									"pm.test(\"Last name should be Shyshkin\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.lastname).to.eql(\"Shyshkin\");",
+									"});",
+									"",
+									"pm.test(\"Total price should be 125\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.totalprice).to.eql(125);",
+									"});",
+									"",
+									"pm.test(\"Deposit paid should be true\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.depositpaid).to.eql(true);",
+									"});",
+									"",
+									"pm.test(\"Check-in date should be 2020-03-25\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.bookingdates.checkin).to.eql(\"2020-03-25\");",
+									"});",
+									"",
+									"pm.test(\"Check-out date should be 2020-03-27\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.bookingdates.checkout).to.eql(\"2020-03-27\");",
+									"});",
+									"",
+									"pm.test(\"Additional needs should be Baby crib\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.additionalneeds).to.eql(\"Baby crib\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Partial Update Booking",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Authorization",
+								"value": "Basic {{authToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"firstname\": \"Olga\",\n    \"bookingdates\": {\n        \"checkin\": \"2020-04-25\",\n        \"checkout\": \"2020-04-27\"\n    }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/booking/{{bookingId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"booking",
+								"{{bookingId}}"
+							]
+						},
+						"description": "Partially update an existing booking (only specific fields)"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code should be 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Verify updated fields",
+									"pm.test(\"First name should be Olga\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.firstname).to.eql(\"Olga\");",
+									"});",
+									"",
+									"pm.test(\"Check-in date should be 2020-04-25\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.bookingdates.checkin).to.eql(\"2020-04-25\");",
+									"});",
+									"",
+									"pm.test(\"Check-out date should be 2020-04-27\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.bookingdates.checkout).to.eql(\"2020-04-27\");",
+									"});",
+									"",
+									"// Verify unchanged fields",
+									"pm.test(\"Last name should remain Shyshkin\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.lastname).to.eql(\"Shyshkin\");",
+									"});",
+									"",
+									"pm.test(\"Total price should remain 150\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.totalprice).to.eql(150);",
+									"});",
+									"",
+									"pm.test(\"Deposit paid should remain false\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.depositpaid).to.eql(false);",
+									"});",
+									"",
+									"pm.test(\"Additional needs should remain Baby crib\", function () {",
+									"    const responseJson = pm.response.json();",
+									"    pm.expect(responseJson.additionalneeds).to.eql(\"Baby crib\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "Delete Booking",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Basic {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/booking/{{bookingId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"booking",
+								"{{bookingId}}"
+							]
+						},
+						"description": "Delete an existing booking"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code should be 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"// Verify booking is deleted by trying to get it",
+									"pm.test(\"Booking should be deleted\", function () {",
+									"    const bookingId = pm.environment.get(\"bookingId\");",
+									"    pm.sendRequest({",
+									"        url: pm.environment.get(\"baseUrl\") + \"/booking/\" + bookingId,",
+									"        method: 'GET'",
+									"    }, function (err, res) {",
+									"        pm.expect(res.code).to.eql(404);",
+									"        pm.expect(res.text()).to.eql(\"Not Found\");",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				}
+			],
+			"description": "Complete booking management operations (CRUD)"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Set up authentication token",
+					"const authToken = btoa('admin:password123');",
+					"pm.environment.set('authToken', authToken);"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "https://restful-booker.herokuapp.com",
+			"type": "string"
+		}
+	]
+}
